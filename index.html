@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CryptoSync Pro - Password Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: #0B0F1A; color: #cbd5e1; min-height: 100vh; padding: 16px; display: flex; flex-direction: column; gap: 20px; user-select: none; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30, 41, 59, 0.6); padding-bottom: 16px; }
+    .logo-icon { width: 40px; height: 40px; background-color: #10b981; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+    .logo-text h1 { font-size: 18px; font-weight: 700; color: #ffffff; }
+    .logo-text span { color: #10b981; }
+    .logo-text p { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #64748b; font-weight: 600; }
+    .tunnel-badge { font-family: monospace; font-size: 12px; background: rgba(15, 23, 42, 0.8); padding: 6px 12px; border-radius: 9999px; border: 1px solid #1e293b; }
+    
+    .output-section { background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 20px; position: relative; overflow: hidden; }
+    .output-bar { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, transparent, #10b981, transparent); opacity: 0.5; }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; font-weight: 700; display: block; margin-bottom: 8px; }
+    .output-box { display: flex; align-items: center; gap: 12px; background-color: rgba(0, 0, 0, 0.4); padding: 12px; border-radius: 12px; border: 1px solid #1e293b; }
+    #passwordDisplay { flex: 1; background: transparent; border: none; font-size: 20px; font-family: monospace; color: #34d399; letter-spacing: 1px; outline: none; }
+    .btn-icon { padding: 12px; background: rgba(30, 41, 59, 0.8); border: none; border-radius: 12px; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .btn-icon:active { background-color: #334155; }
+    
+    main { display: flex; flex-direction: column; gap: 20px; }
+    .console { background-color: rgba(15, 23, 42, 0.4); border: 1px solid rgba(30, 41, 59, 0.6); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    .console-header { display: flex; justify-content: space-between; align-items: center; }
+    .console-title { font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
+    #modeToggleBtn { font-size: 11px; font-weight: 700; color: #34d399; background: rgba(6, 78, 59, 0.6); border: 1px solid rgba(6, 95, 70, 0.6); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+    
+    .length-box { display: flex; flex-direction: column; gap: 12px; }
+    .length-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #94a3b8; }
+    #lengthInput { width: 64px; background: #0f172a; border: 1px solid #334155; color: #34d399; font-family: monospace; text-align: center; border-radius: 8px; padding: 6px; font-weight: 700; font-size: 14px; outline: none; }
+    input[type=range] { width: 100%; accent-color: #10b981; cursor: pointer; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-item { display: flex; justify-content: space-between; align-items: center; padding: 14px; border-radius: 12px; border: 1px solid #1e293b; background: rgba(2, 6, 23, 0.4); font-size: 12px; font-weight: 500; color: #cbd5e1; }
+    .option-item input { width: 20px; height: 20px; accent-color: #10b981; }
+    
+    .slider-card { padding: 12px; background: rgba(2, 6, 23, 0.6); border: 1px solid #1e293b; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .slider-info { display: flex; justify-content: space-between; font-size: 12px; font-family: monospace; }
+    
+    .btn-main { width: 100%; padding: 16px; background: #f1f5f9; color: #0f172a; font-weight: 900; border-radius: 12px; border: none; cursor: pointer; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-main:active { transform: scale(0.98); background: #ffffff; }
+    
+    .vault-section { display: flex; flex-direction: column; gap: 16px; }
+    .vault-list { display: flex; flex-direction: column; gap: 12px; max-height: 300px; overflow-y: auto; }
+    .vault-item { background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .vault-item code { color: #34d399; font-family: monospace; font-size: 14px; word-break: break-all; }
+    .vault-actions { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .vault-meta { font-size: 10px; color: #64748b; display: flex; justify-content: space-between; }
+    
+    .status-banner { background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+    .dot { width: 10px; height: 10px; background: #10b981; border-radius: 50%; }
+    .status-text { font-size: 10px; color: #34d399; text-transform: uppercase; font-weight: 500; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="logo-icon">
+        <svg style="width: 24px; height: 24px; color: #020617;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>CRYPTOSYNC <span>PRO</span></h1>
+        <p>Password Generator</p>
+      </div>
+    </div>
+    
+  </header>
+
+  <section class="output-section">
+    <div class="output-bar"></div>
+    <label class="label">Primary Output</label>
+    <div class="output-box">
+      <input id="passwordDisplay" type="text" readonly value="" />
+      <button id="copyBtn" class="btn-icon" title="Copy">
+        <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+      </button>
+    </div>
+  </section>
+
+  <main>
+    <aside class="console">
+      <div class="console-header">
+        <h2 class="console-title">Configuration Console</h2>
+        <button id="modeToggleBtn">BASIC</button>
+      </div>
+
+      <div class="length-box">
+        <div class="length-row">
+          <label for="lengthInput">Character Length</label>
+          <input id="lengthInput" type="number" min="4" max="50" value="14" />
+        </div>
+        <input id="lengthSlider" type="range" min="4" max="50" value="14" />
+      </div>
+
+      <div id="basicOptions" class="options-list">
+        <label class="option-item">
+          <span>Add Alphabets (A-Z, a-z)</span>
+          <input type="checkbox" id="chkLetters" checked />
+        </label>
+        <label class="option-item">
+          <span>Add Numbers (0-9)</span>
+          <input type="checkbox" id="chkNumbers" checked />
+        </label>
+        <label class="option-item">
+          <span>Add Symbols (# @ * ! _ ~)</span>
+          <input type="checkbox" id="chkSymbols" checked />
+        </label>
+      </div>
+
+      <div id="advancedOptions" class="options-list hidden">
+        <div class="slider-card">
+          <div class="slider-info">
+            <span style="color: #94a3b8; font-weight: bold;">ALPHABETS</span>
+            <span id="pctLettersDisplay" style="color: #34d399; font-weight: bold;">60%</span>
+          </div>
+          <input id="pctLetters" type="range" min="0" max="100" value="60" />
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-info">
+            <span style="color: #94a3b8; font-weight: bold;">NUMBERS</span>
+            <span id="pctNumbersDisplay" style="color: #34d399; font-weight: bold;">20%</span>
+          </div>
+          <input id="pctNumbers" type="range" min="0" max="100" value="20" />
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-info">
+            <span style="color: #94a3b8; font-weight: bold;">SYMBOLS</span>
+            <span id="pctSymbolsDisplay" style="color: #34d399; font-weight: bold;">20%</span>
+          </div>
+          <input id="pctSymbols" type="range" min="0" max="100" value="20" />
+        </div>
+      </div>
+
+      <button id="generateBtn" class="btn-main">
+        <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+        Regenerate & Save Key
+      </button>
+    </aside>
+
+    <section class="vault-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px;">
+        <h2 class="console-title">Secure Storage Vault</h2>
+        <span id="vaultCount" style="font-size: 10px; color: #64748b; font-family: monospace;">00 ITEMS STORED</span>
+      </div>
+
+      <div id="vaultList" class="vault-list"></div>
+
+      <div class="status-banner">
+        <div class="dot"></div>
+        <p class="status-text">All keys stored locally on device.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const NUMBERS = '0123456789';
+    const SYMBOLS = '#@*!_~';
+
+    let isAdvanced = false;
+    let length = 14;
+
+    const passDisplay = document.getElementById('passwordDisplay');
+    const lengthSlider = document.getElementById('lengthSlider');
+    const lengthInput = document.getElementById('lengthInput');
+    const chkLetters = document.getElementById('chkLetters');
+    const chkNumbers = document.getElementById('chkNumbers');
+    const chkSymbols = document.getElementById('chkSymbols');
+    const modeToggleBtn = document.getElementById('modeToggleBtn');
+    const basicOptions = document.getElementById('basicOptions');
+    const advancedOptions = document.getElementById('advancedOptions');
+    const pctLetters = document.getElementById('pctLetters');
+    const pctNumbers = document.getElementById('pctNumbers');
+    const pctSymbols = document.getElementById('pctSymbols');
+    const pctLettersDisplay = document.getElementById('pctLettersDisplay');
+    const pctNumbersDisplay = document.getElementById('pctNumbersDisplay');
+    const pctSymbolsDisplay = document.getElementById('pctSymbolsDisplay');
+    const generateBtn = document.getElementById('generateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const vaultList = document.getElementById('vaultList');
+    const vaultCount = document.getElementById('vaultCount');
+
+    let savedPasswords = JSON.parse(localStorage.getItem('saved_keys') || '[]');
+
+    function shuffle(str) {
+      const arr = str.split('');
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.join('');
+    }
+
+    function generate(shouldSave = false) {
+      let result = '';
+      let activeLength = Math.max(4, length); 
+
+      if (!isAdvanced) {
+        let hasLetters = chkLetters.checked;
+        let hasNumbers = chkNumbers.checked;
+        let hasSymbols = chkSymbols.checked;
+
+        if (!hasLetters && !hasNumbers && !hasSymbols) {
+          hasLetters = true;
+          chkLetters.checked = true;
+        }
+
+        let pool = '';
+        if (hasLetters) pool += LETTERS;
+        if (hasNumbers) pool += NUMBERS;
+        if (hasSymbols) pool += SYMBOLS;
+
+        if (hasLetters && result.length < activeLength) result += LETTERS[Math.floor(Math.random() * LETTERS.length)];
+        if (hasNumbers && result.length < activeLength) result += NUMBERS[Math.floor(Math.random() * NUMBERS.length)];
+        if (hasSymbols && result.length < activeLength) result += SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+
+        while (result.length < activeLength) {
+          result += pool[Math.floor(Math.random() * pool.length)];
+        }
+        result = shuffle(result).slice(0, activeLength);
+      } else {
+        const wL = parseInt(pctLetters.value) || 0;
+        const wN = parseInt(pctNumbers.value) || 0;
+        const wS = parseInt(pctSymbols.value) || 0;
+        const total = wL + wN + wS;
+
+        if (total === 0) {
+          result = LETTERS.slice(0, activeLength);
+        } else {
+          let cL = Math.floor(activeLength * (wL / total));
+          let cN = Math.floor(activeLength * (wN / total));
+          let cS = Math.floor(activeLength * (wS / total));
+
+          let currentTotal = cL + cN + cS;
+          while (currentTotal < activeLength) {
+            if (wL >= wN && wL >= wS && wL > 0) cL++;
+            else if (wN >= wL && wN >= wS && wN > 0) cN++;
+            else if (wS > 0) cS++;
+            else cL++;
+            currentTotal++;
+          }
+
+          for (let i = 0; i < cL; i++) result += LETTERS[Math.floor(Math.random() * LETTERS.length)];
+          for (let i = 0; i < cN; i++) result += NUMBERS[Math.floor(Math.random() * NUMBERS.length)];
+          for (let i = 0; i < cS; i++) result += SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+          result = shuffle(result);
+        }
+      }
+      passDisplay.value = result;
+
+      if (shouldSave) {
+        savedPasswords.unshift({
+          pass: result,
+          date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+        });
+        localStorage.setItem('saved_keys', JSON.stringify(savedPasswords));
+        renderVault();
+      }
+    }
+
+    function renderVault() {
+      vaultCount.innerText = String(savedPasswords.length).padStart(2, '0') + ' ITEMS STORED';
+      if (savedPasswords.length === 0) {
+        vaultList.innerHTML = `<div style="background: rgba(15,23,42,0.6); border: 1px dashed #1e293b; border-radius: 12px; padding: 24px; text-align: center; color: #64748b; font-size: 12px; text-transform: uppercase;">Vault is Empty</div>`;
+        return;
+      }
+      vaultList.innerHTML = savedPasswords.map((item, index) => `
+        <div class="vault-item">
+          <div class="vault-actions">
+            <code>${item.pass}</code>
+            <div style="display: flex; gap: 4px;">
+              <button onclick="copyText('${item.pass}')" class="btn-icon" style="padding: 6px;" title="Copy">
+                <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+              </button>
+              <button onclick="deleteKey(${index})" class="btn-icon" style="padding: 6px; background: rgba(127, 29, 29, 0.4);" title="Delete">
+                <svg style="width: 14px; height: 14px; color: #f87171;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="vault-meta">
+            <span>LEN: ${item.pass.length}</span>
+            <span>${item.date}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Android-safe Fallback Copy Method
+    function copyText(txt) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt);
+      } else {
+        let textArea = document.createElement("textarea");
+        textArea.value = txt;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+    }
+
+    window.copyText = copyText;
+    window.deleteKey = function(idx) {
+      savedPasswords.splice(idx, 1);
+      localStorage.setItem('saved_keys', JSON.stringify(savedPasswords));
+      renderVault();
+    };
+
+    function updateLength(val) {
+      let parsed = parseInt(val);
+      if (!isNaN(parsed)) {
+        length = parsed;
+        const maxLen = isAdvanced ? 128 : 50;
+        if (length > maxLen) length = maxLen;
+        lengthSlider.value = Math.min(length, maxLen);
+        generate(false);
+      }
+    }
+
+    lengthSlider.addEventListener('input', (e) => {
+      lengthInput.value = e.target.value;
+      updateLength(e.target.value);
+    });
+
+    lengthInput.addEventListener('input', (e) => updateLength(e.target.value));
+
+    [chkLetters, chkNumbers, chkSymbols].forEach(el => el.addEventListener('change', () => generate(false)));
+
+    [pctLetters, pctNumbers, pctSymbols].forEach(el => el.addEventListener('input', () => {
+      const total = (parseInt(pctLetters.value)||0) + (parseInt(pctNumbers.value)||0) + (parseInt(pctSymbols.value)||0);
+      pctLettersDisplay.innerText = total ? Math.round((parseInt(pctLetters.value)/total)*100)+'%' : '0%';
+      pctNumbersDisplay.innerText = total ? Math.round((parseInt(pctNumbers.value)/total)*100)+'%' : '0%';
+      pctSymbolsDisplay.innerText = total ? Math.round((parseInt(pctSymbols.value)/total)*100)+'%' : '0%';
+      generate(false);
+    }));
+
+    modeToggleBtn.addEventListener('click', () => {
+      isAdvanced = !isAdvanced;
+      modeToggleBtn.innerText = isAdvanced ? 'MODE: ADVANCED' : 'MODE: BASIC';
+      basicOptions.classList.toggle('hidden', isAdvanced);
+      advancedOptions.classList.toggle('hidden', !isAdvanced);
+      lengthSlider.classList.toggle('hidden', isAdvanced);
+
+      if (!isAdvanced && length > 50) {
+        length = 50;
+        lengthInput.value = 50;
+        lengthSlider.value = 50;
+      }
+      lengthInput.max = isAdvanced ? 128 : 50;
+      generate(false);
+    });
+
+    generateBtn.addEventListener('click', () => generate(true));
+    copyBtn.addEventListener('click', () => {
+      if (passDisplay.value) copyText(passDisplay.value);
+    });
+
+    generate(false);
+    renderVault();
+  </script>
+</body>
+</html>
